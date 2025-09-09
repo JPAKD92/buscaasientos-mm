@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Catálogo de asientos de válvula METAL MOTOR</title>
+<style>
+  :root {
+    --bg:#0C0D0F; --card:#121316; --muted:#9CA3AF; --txt:#F2F3F5; --accent:#E10600;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Roboto Condensed','Segoe UI','Arial Narrow',Arial,Helvetica,sans-serif;background:linear-gradient(180deg, var(--bg), #0b0c0e);color:var(--txt)}
+  header{padding:16px 24px;border-bottom:1px solid #1f2937;position:sticky;top:0;background:rgba(0,0,0,.6);backdrop-filter: blur(8px)}
+  h1{margin:0;font-size:22px;letter-spacing:.3px;display:flex;gap:12px;align-items:center;font-weight:700}
+  h1 span.logo{display:inline-block;width:14px;height:14px;border-radius:2px;background:var(--accent)}
+  main{padding:24px;max-width:1200px;margin:0 auto}
+  .card{background:linear-gradient(180deg, var(--card), #0f1012);border:1px solid #23262b;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.35);padding:16px}
+  .grid{display:grid;gap:20px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .row > * {flex:1 1 180px}
+  label{font-size:12px;color:var(--muted);display:block;margin-bottom:6px;letter-spacing:.2px;text-transform:uppercase}
+  input,select,button{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #2b2e34;background:#0b0c0e;color:var(--txt);font-size:14px;outline:none}
+  input::placeholder{color:#6b7280}
+  button{cursor:pointer;background:var(--accent);border:0;color:#ffffff;font-weight:800;letter-spacing:.3px;transition:transform .04s ease, filter .15s ease}
+  button:hover{filter:brightness(1.05)}
+  button:active{transform:translateY(1px)}
+  button.secondary{background:#0b0c0e;border:1px solid #2b2e34;color:var(--txt);font-weight:700}
+  .muted{color:var(--muted);font-size:12px}
+  table{width:100%;border-collapse:separate;border-spacing:0;margin-top:8px}
+  th, td{padding:10px 12px;border-bottom:1px solid #1e232a;font-size:13px;text-align:left;white-space:nowrap}
+  th{position:sticky;top:0;background:#101215;z-index:1;cursor:pointer;color:#cfd3d8;user-select:none;box-shadow:0 1px 0 #1e232a inset}
+  tr:hover td{background:rgba(225, 6, 0, .06)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap}
+  .chip{padding:6px 10px;border-radius:999px;border:1px solid #2b2e34;font-size:12px;background:#0b0c0e}
+  .footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+  .pagination{display:flex;gap:8px;align-items:center}
+  .tag{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.08);background:var(--accent);color:#ffffff;font-weight:800;letter-spacing:.3px}
+  .small-input{flex:0 0 120px}
+  input:focus, select:focus{outline:2px solid color-mix(in oklab, var(--accent) 60%, white 40%);outline-offset:1px}
+</style>
+</head>
+<body>
+  <header>
+    <h1><span class="logo"></span> Catálogo de asientos de válvula METAL MOTOR <span class="tag">Catálogo METAL MOTOR</span></h1>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <div class="row">
+        <div>
+          <label>Buscar por texto (Código NUBO, Nº Original OEM, Modelo)</label>
+          <input id="q" placeholder="Ej: C100, 20440019B02, GOL, HILUX..." />
+        </div>
+        <div>
+          <label>Tipo A/E</label>
+          <select id="tipo">
+            <option value="">(Todos)</option>
+            <option value="A">Admisión (A)</option>
+            <option value="E">Escape (E)</option>
+            <option value="AE">Ambas (AE)</option>
+          </select>
+        </div>
+        <div>
+          <label>Modelo (texto libre)</label>
+          <input id="modelo" placeholder="Ej: GOL, HILUX, TIPO, CLIO..." />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label>Ø Interno (DI) objetivo</label>
+          <input id="di" inputmode="decimal" placeholder="Ej: 34,00" />
+        </div>
+        <div>
+          <label>Tolerancia ± DI (mm)</label>
+          <input id="tol_di" inputmode="decimal" placeholder="por defecto 0.5" />
+        </div>
+        <div>
+          <label>Ø Externo (DE) objetivo</label>
+          <input id="de" inputmode="decimal" placeholder="Ej: 42,03" />
+        </div>
+        <div>
+          <label>Tolerancia ± DE (mm)</label>
+          <input id="tol_de" inputmode="decimal" placeholder="por defecto 0.5" />
+        </div>
+        <div>
+          <label>Alto objetivo</label>
+          <input id="alto" inputmode="decimal" placeholder="Ej: 8,00" />
+        </div>
+        <div class="small-input">
+          <label>Tolerancia ± Alto (mm)</label>
+          <input id="tol_alto" inputmode="decimal" placeholder="por defecto 1.0" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="row" style="gap:8px;flex: 2 1 auto">
+          <button id="filtrar">Filtrar</button>
+          <button class="secondary" id="limpiar">Limpiar filtros</button>
+          <button class="secondary" id="csv">Descargar CSV</button>
+        </div>
+        <div class="muted" style="align-self:center;flex:1 1 auto">Podés escribir números con coma o punto; se normaliza automáticamente.</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="chips" style="justify-content:space-between;align-items:center">
+        <div class="chips">
+          <span class="chip">Ordenar con los encabezados</span>
+          <span class="chip">Paginación abajo</span>
+        </div>
+        <div class="chips">
+          <span class="chip">Total catálogo: <b id="total">0</b></span>
+          <span class="chip">Mostrando: <b id="mostrando">0</b></span>
+        </div>
+      </div>
+
+      <div style="overflow:auto;max-height:60vh;margin-top:6px">
+        <table id="tabla">
+          <thead>
+            <tr>
+              <th data-key="codigo">Código NUBO</th>
+              <th data-key="original">Nº Original OEM</th>
+              <th data-key="modelo">Modelo</th>
+              <th data-key="tipo">A/E</th>
+              <th data-key="di">Interior (mm)</th>
+              <th data-key="de">Exterior (mm)</th>
+              <th data-key="alto">Alto (mm)</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <div class="footer">
+        <div class="pagination">
+          <button class="secondary" id="prev">&larr;</button>
+          <span>Página <span id="page">1</span> de <span id="pages">1</span></span>
+          <button class="secondary" id="next">&rarr;</button>
+        </div>
+        <div>
+          <label>Filas por página</label>
+          <select id="pp">
+            <option>10</option>
+            <option>25</option>
+            <option selected>50</option>
+            <option>100</option>
+          </select>
+        </div>
+      </div>
+    </section>
+  </main>
+
+<script>
+/* Utilidades numéricas (regex corregida) */
+const toNum = (v) => {
+  const s = String(v ?? "").trim().replace(/,/g,'.');
+  const m = s.match(/-?\d+(\.\d+)?/);   // <— esta es la clave
+  return m ? parseFloat(m[0]) : NaN;
+};
+const fmt = (v) => (v===undefined || v===null || Number.isNaN(v) || v==='' || String(v).toLowerCase()==='nan') ? 'N/D' : v;
+
+/* ====== PEGADO LITERAL DEL TEXTO ====== */
+const RAW = `
+"Codigo
+NUBO" "Nº Original
+OEM" Modelo Admision o escape Interior exterior Alto
+C100 A 20440019B02 VM 4.92 T A 34,00 42,03 8,00
+C100 E 20440027B02 VM 4.92 T E 28,00 35,03 8,00
+C103 5S7221 977 / D7F - D330C-3306-977 E 42,90 50,90 11,10
+C102 5S7218 977 / D7F - D330C-3306-977 A 46,00 54,05 11,10
+C272 2W4837 D6 955 - 977 - D330C E 43,00 50,80 8,00
+C273 7N4448 D6 955 - 977 - D330C A 45,00 52,05 8,50
+C199 CORSA 1.0/1.4/1.6 8V - VECTRA 2.0 A 33 39,25 6
+C200 CORSA 1.0/1.4/1.6 8V - VECTRA 2.0 E 26,5 32,65 6
+C105 230 - 250 GNC A 39 46 7
+C106 230 - 250 GNC E 32 39,5 7
+C393 AVEO A 26 32,1 7
+C398 AVEO E 24 29,55 7
+C389 NUVIRA A 28,5 33,8 6
+C397 NUVIRA E 24,2 30,1 6
+C410 DIMAX 24 VALV. GASOLINA A 29,5 36,14 6
+C411 DIMAX 24 VALV. GASOLINA E 25,7 33,25 6,2
+C365 DIMAX A 37 44,65 8,5
+C379 DIMAX E 32 37,65 8,5
+C415 DIMAX DIESEL 3000 35,8 42,8 6,6
+C416 DIMAX DIESEL 3000 30,08 36,9 6,3
+C430 AVEO E 23 30,7 8
+C470 ASTRA A 36,95 44,69 7,65
+C471 ASTRA E 30,1 37,67 7,65
+C274 TE3109429 SERIE C - VW 14220 - 17220 - 24220 - 26300 - 17300 A 44,00 54,00 8,20
+C268 394716 SERIE C - VW 14220 - 17220 - 24220 - 26300 - 17300 E 40,00 47,10 6,35
+C275 3904105 SERIE B  - F250 - F350 - F4000- VW 12170 E 34,50 43,74 6,70
+C276 3906854 SERIE B  - F250 - F350 - F4000- VW 12170 A 38,00 47,08 6,90
+C107 127930 230 AE 42,90 50,87 7,10
+C333 ELECTRONICO TURBO 5,9 ISB A 28,00 34,92 5,75
+C334 ELECTRONICO TURBO 5,9 ISB E 28,00 34,92 5,75
+C335 ELECTRONICO ISC 24V A 32,50 39,50 6,00
+C336 ELECTRONICO ISC 24V E 33,00 39,50 5,00
+C344 ELECTRONICO 4 Y 6 MODIF AE 28,00 35,00 6,20
+C358 CUMMINS ISX A 41,55 50,65 5,00
+C359 CUMMINS ISX E 39,60 47,60 6,00
+C455 CUMMINS ISX E 36,00 46,08 6,00
+C460 CUMMINS SERIE B 38,00 47,40 7,00
+C143 CUMMINS 2114 - 1114 A 44,15 53,16 11,5
+C144 CUMMINS 2114 - 1114 E 41,3 47,16 11,5
+C111 3358917 DEUTZ 514 A 41,2 47,18 10
+C112 3358922 DEUTZ 514 E 38,2 44,18 11
+C109 2137302 DEUTZ 913 A 36 45,65 10
+C110 2137306 DEUTZ 913 E 31 40,17 9,75
+C271 DEUTZ 913 A 35,5 45 9,85
+C345 DEUTZ 913 E 31 40,17 9,75
+C337 DEUTZ 1013 A 41 49,15 7,1
+C338 DEUTZ 1013 E 34,9 43,66 7,5
+C339 DEUTZ 2015 A 38,8 47,8 8,5
+C340 DEUTZ 2015 E 34,7 44,2 8,75
+C113 FIAT 1500 A 31,7 39,5 7
+C114 FIAT 1500 E 26 33 7
+C117 76190750 MOTOR FIAT 1300 -1.3 DIESEL A 28,00 34,60 9,50
+C118 76768400 MOTOR FIAT 1300 -1.3 DIESEL E 24,30 32,10 9,50
+C277 76168390 MOTOR FIAT 1500 A 31,20 37,10 9,40
+C222 4354246 FIAT 1.7 DIESEL A 33,60 39,10 9,50
+C223 4354247 FIAT 1.7 DIESEL E 29,70 35,10 9,50
+C119 150 TURBO-IVECO A 37,00 46,15 7,50
+C120 98495493 150 TURBO-IVECO E 31,10 39,15 7,46
+C220 FIAT 1500 A 31,00 37,00 7,00
+C221 FIAT 1500 E 26,00 33,00 7,00
+C257 400 - CP3 A 38,20 46,17 8,20
+C258 400 - CP3 E 31,20 39,17 8,20
+C115 4671769 619N - N1 A 51,84 61,08 8,00
+C116 4671770 619N - N1 E 43,10 51,09 8,00
+C218 FIAT 750 A 20,80 27,02 6,00
+C219 FIAT 750 E 20,00 25,02 6,00
+C259 DUCATO DAILY 2.5 A 34,50 43,30 8,20
+C260 DUCATO DAILY 2.5 E 29,40 35,30 8,20
+C237 TIPO 1.4 A 33,00 38,35 8,60
+C225 TIPO 1.4 E 27,00 32,65 8,60
+C311 TIPO 1.6 A 35,50 40,15 9,50
+C269 FIRE 1.0 - 1.3 16V A 22,80 28,11 6,30
+C270 FIRE 1.0 - 1.3 16V E 18,70 24,15 7,00
+C330 FIRE 8 VALVULAS E 24,00 28,50 8,50
+C312 PALIO MOTOR TORQUE 16V 1600 A 26,50 31,70 8,00
+C313 PALIO MOTOR TORQUE 16V 1600 E 24,00 30,10 8,00
+C314 PALIO - SIENA 1700 / 1900 TURBO DIESEL A 35,00 42,25 7,00
+C315 PALIO - SIENA 1700 / 1900 TURBO DIESEL E 30,00 37,65 7,00
+C445 IVECO CURSOR A 33,00 42,05 7,00
+C446 IVECO CURSOR E 32,00 41,09 8,00
+C458 IVECO CURSOR 13 A 39,00 49,00 8,00
+C459 CURSOR 13 E 38,00 47,00 8,00
+C121 FALCON 221 A 36,50 44,00 8,00
+C122 FALCON 221 E 29,50 37,00 7,50
+C195 FIESTA - COURRIER DIESEL 1.8 A 32,00 38,20 7,00
+C196 FIESTA - COURRIER DIESEL 1.8 E 27,00 33,10 7,00
+C255 MAX ECONO E 29,20 38,70 7,00
+C408 MAX ECONO ( FENIX ) E 32,60 38,10 5,00
+C297 FIESTA - KA  MOTOR ENDURA 1.0 / 1.3 A 30,00 36,40 6,00
+C282 FIESTA - KA  MOTOR ENDURA 1.0 / 1.3 E 24,70 31,50 6,00
+C197 MOTOR ZETEC 16V  1.6 / 1.8 / 2.0 A 32,70 38,71 6,00
+C198 MOTOR ZETEC 16V  1.6 / 1.8 / 2.0 E 23,30 30,02 6,00
+C283 MOTOR ROCAM 1.0 / 1.6  8V A 35,00 41,45 6,50
+C284 MOTOR ROCAM 1.0 / 1.6  8V E 30,00 36,10 6,00
+C349 FALCON 221(FENIX) E 30,00 36,60 5,00
+C405 FORDSON A 42,00 48,25 6,50
+C407 FORDSON E 34,5 40,7 7,7
+C439 RANGER 3,0 A 28 34,15 6
+C440 RANGER 3,0 E 24 31,15 6
+C369 HINO J08 A 34,00 41,15 7,10
+C373 HINO J08 E 32,40 39,15 6,15
+C396 ACCENT - VERNA A 25,50 30,60 5,50
+C399 ACCENT - VERNA E 21,50 27,30 6,50
+C360 H-100 GASOLINA 41,00 47,20 9,00
+C370 H-100 GASOLINA 33,00 40,20 9,00
+C431 ACCENT - VERNA 19,00 29,00 8,00
+C432 H100 43,00 35,50 8,00
+C443 ATOS A 18,50 24,25 6,50
+C444 ATOS E 23,50 29,00 6,50
+C366 4ZD1 A 37,00 44,30 7,50
+C372 4ZD1 E 32,50 39,30 7,50
+C364 LUV 2,2 - 2,4 A 36,00 44,70 7,60
+C381 LUV 2,2 - 2,4 E 32,00 37,70 7,60
+C356 4 HG1 A 45,50 52,25 7,80
+C368 4 HG1 E 36,00 43,25 7,30
+C285 MOTOR 2.7 - BESTA - A 37,00 43,60 6,00
+C286 MOTOR 2.7 - BESTA - E 30,50 37,00 5,50
+C287 MOTOR 3.0 - BESTA - A 39,00 45,60 6,00
+C288 MOTOR 3.0 - BESTA - E 32,00 38,15 7,20
+C362 PREGIO 39,00 45,70 7,00
+C376 PREGIO 32,00 38,20 7,00
+C386 SPORTAGE A 30,00 35,20 7,50
+C394 SPORTAGE E 25,00 31,35 7,50
+C422 KIA E 23,90 29,10 4,65
+C423 KIA A 21,30 26,45 4,65
+C378 LADA 32,00 37,65 8,50
+C391 LADA 27,00 32,68 8,50
+C363 MAZDA FE A 39,00 45,40 8,50
+C374 MAZDA E 32,00 38,40 8,50
+C380 MAZDA G6 A 32,00 37,80 7,50
+C385 MAZDA E 30,00 35,25 7,50
+C367 MAZDA 1600 36,50 43,20 8,50
+C371 MAZDA 28,00 37,20 8,50
+C384 MAZDA F2 A 29,50 35,80 7,30
+C387 MAZDA E 28,50 34,30 7,00
+C428 MAZDA SANTA FE 32,00 42,00 8,00
+C155 3520531631 MOTORES OM 352 A 37,00 45,07 8,30
+C156 3520530032 MOTORES OM 352 / OM 366 E 28,00 38,07 8,50
+C180 3660530931 MOTORES OM 366 A 34,50 43,87 7,80
+C159 3460530731 MOTORES OM 355-OM346 A 37,00 51,06 7,50
+C160 3460530532 MOTORES OM 355-OM346 E 31,11 40,06 7,49
+C191 4220530131 MOTOR OM 447 / 449 A 50,90 60,12 9,50
+C192 422530132 MOTOR OM 447 / 449 E 43,00 53,12 10,20
+C326 MOTOR OM 457 A 36,50 47,39 7,80
+C327 MOTOR OM 457 E 34,30 43,09 8,00
+C331 MOTOR OM 611 A 26,00 30,96 5,60
+C332 MOTOR OM 611 E 24,10 29,85 5,60
+C289 9060530131 MOTOR OM 904 LA -Turbo e Intercooler- A 28,00 35,10 7,60
+C290 9060530132 MOTOR OM 904 LA -Turbo e Intercooler- E 31,20 40,07 8,00
+C266 OM366 Ecológico A 35,50 43,88 7,70
+C346 904 36º AE 31,20 40,07 8,00
+C457 BOMBA INYECTORA M.BENZ 904 12,00 17,30 8,00
+C463 MB515 20,00 26,15 5,50
+C390 MITSUBISHI 4 G 15 26,00 32,75 8,00
+C383 MITSUBISHI 4 G 15 28,00 36,15 8,00
+C409 MITSUBISHI 4 G 15A AE 35,72 44,15 7,50
+C414 MITSUBISHI CANTER 4 D 34 E 32,10 39,25 7,00
+C424 MITSUBISHI CANTER 4 D 34 A 37,30 46,27 6,90
+C291 9,61003E+11 MOTOR 6.10 / 6.10 T A 38,50 46,15 7,20
+C292 9,61003E+11 MOTOR 6.10 / 6.10 T E 34,40 43,10 7,40
+C135 MWM D225-229 A 36,00 43,16 7,40
+C136 MWM D225-229 E 33,00 39,15 7,00
+C293 9,40783E+11 MOTOR SPRINT 4.07 / 6.07 A 28,10 33,56 6,60
+C294 9,40783E+11 MOTOR SPRINT 4.07 / 6.07 E 34,10 40,68 6,70
+C377 NISSAN 8 V 33,00 38,20 7,00
+C392 NISSAN 26,00 31,15 7,00
+C357 NISSAN FD6 A 41,00 52,25 7,20
+C361 NISSAN E 36,00 45,75 7,00
+C412 NISSAN FD6 E 31,90 41,30 7,10
+C413 NISSAN FD6 A 41,85 50,40 7,45
+C418 NISSAN 16V 20,00 25,30 7,00
+C419 NISSAN 16V 26,00 31,10 7,50
+C426 NISSAN FD6 A 42,00 53,00 9,00
+C427 NISSAN FD6 E 36,00 46,00 9,00
+C149 6-305  /  4-203 A 35,50 41,63 6,00
+C150 6-305  /  4-203 E 29,40 35,44 6,00
+C151 33152155 6-354 A 40,30 51,30 7,20
+C152 33152154 6-354 E 31,70 42,70 9,50
+C298 MOTOR MAXION S4 - S4 TURBO A 40,50 48,70 6,00
+C299 MOTOR MAXION S4 - S4 TURBO E 33,00 39,60 6,00
+C139 MOTOR MAXION HS  -SPRINTER-GEMINI-ROVER- A 34,30 40,49 7,98
+C140 MOTOR MAXION HS  -SPRINTER-GEMINI-ROVER- E 30,90 38,08 8,40
+C131 INDENOR  XD2-XD 488 A 34,00 42,18 8,30
+C132 INDENOR  XD2-XD 488 E 30,00 36,18 6,30
+C129 INDENOR  XD3-XD3T A 38,00 44,18 6,20
+C130 INDENOR  XD3-XD3T E 31,00 37,18 6,20
+C263 405 - 306  - 206 MOTOR  XU5 A 34,50 43,16 7,00
+C264 405 - 306  - 206 MOTOR  XU5 E 30,80 36,10 6,50
+C189 9606351380 405 - 205    XU9JA  -  XU7JP 1.9 DIESEL A 33,60 40,15 6,25
+C190 9613765480 405 - 205    XU9JA  -  XU7JP 1.9 DIESEL E 28,80 34,15 5,50
+C161 22686 504 - 505  MOTOR 1800 / 2000 A 36,50 43,65 10,43
+C162 22744 504 - 505  MOTOR 1800 / 2000 E 30,70 37,20 7,00
+C163 404 - 504  MOTOR 1600 A 37,20 44,10 7,10
+C164 404 - 504  MOTOR 1600 E 30,90 37,50 7,10
+C265 18  MOTOR GXE 2000 / 2200 A 37,00 44,70 10,00
+C252 18  MOTOR GXE 2000 / 2200 E 31,70 39,60 7,00
+C320 SCENIC  MOTOR  K4M  1600  16V A 29,00 33,52 5,00
+C321 SCENIC  MOTOR  K4M  1600  16V E 23,00 28,84 5,90
+C322 LAGUNA  MOTOR  F9Q TURBO DIESEL A 30,00 37,10 7,00
+C323 LAGUNA  MOTOR  F9Q TURBO DIESEL E 28,00 33,75 7,00
+C324 CLIO - MEGANE  MOTOR  K7M / E7J A 32,50 38,75 7,00
+C325 CLIO - MEGANE  MOTOR  K7M / E7J E 28,00 34,75 6,50
+C193 19 1.8/ 2.0 - EXPRESS  F8Q A 31,00 37,20 7,00
+C194 19 1.8/ 2.0 - EXPRESS  F8Q E 27,00 32,70 7,00
+C145 11  MOTOR 1600 A 30,00 35,20 6,20
+C167 9  MOTOR 1600 A 30,10 35,65 9,20
+C168 9 / 11  MOTOR 1600 E 25,30 30,65 6,20
+C165 12  MOTOR 1400 A 28,10 34,50 6,00
+C166 12  MOTOR 1400 E 25,50 31,50 6,00
+C303 23988035 SCANIA DC11 Electrónico / 124 A 35,10 46,06 7,90
+C304 23989035 SCANIA DC11 Electrónico / 124 E 35,00 44,09 8,50
+C185 289517FH001 SCANIA D11 / 10 / 510  RUBO  D51 A 47,50 56,00 7,40
+C186 E242672FC00 SCANIA D11 / 10 / 510  RUBO  D51 E 40,65 52,02 10,30
+C305 SCANIA K94 A 43,80 53,15 7,30
+C306 SCANIA K94 E 39,00 49,10 9,70
+C307 231135035 SCANIA DS9 Motor 9 litros A 44,05 53,07 7,40
+C308 231136035 SCANIA DS9 Motor 9 litros E 39,05 49,09 9,70
+C395 VITARA  5P A 26,00 31,10 7,50
+C400 VITARA  5P E 21,50 27,00 7,50
+C401 VITARA 1600 A 31,85 38,35 7,50
+C402 VITARA 1600 E 28,00 33,85 7,50
+C375 SUZUKI A 31,00 38,25 7,50
+C388 SUZUKI E 26,00 33,85 7,50
+C429 SUZUKI 1000 AD 31,00 39,00 8,00
+C420 TOYOTA 13B / 14B A 39,00 48,00 8,00
+C421 TOYOTA 13B / 14B E 32,00 41,00 7,50
+C436 TOYOTA HILUX E 21,50 27,15 6,00
+C181 25650010 1600 PASSAT - GOL - SENDA DIESEL -GOLF AUDI3.0 A 29,00 35,00 7,80
+C182 25619010 1600 PASSAT - GOL - SENDA DIESEL -GOLF - POLO E 27,00 33,02 7,50
+C267 POLO DIESEL A 31,00 37,00 7,80
+C174 25620010 VW 1800 - 2000 SANTANA A 32,50 39,00 8,00
+C175 25621010 VW 1800 - 2000 SANTANA E 27,30 33,55 8,00
+C176 GACEL / GOL 1600 A 28,50 35,10 8,00
+C177 GACEL / GOL 1600 E 27,00 33,10 8,50
+C301 232161010 GOL 1000 16V A 19,00 26,00 7,00
+C302 232160010 GOL 1000 16V E 16,00 23,00 7,00
+C403 AMAROK A 24,50 29,80 5,50
+C404 AMAROK E 21,40 27,00 5,50
+C417 ESCARABAJO E 29,00 34,50 9,00
+C425 STM GOL 1000 16V E 15,00 27,00 7,70
+C437 SURAN SDI A 30,50 37,65 5,50
+C438 SURAN SDI E 23,00 28,70 5,50
+C472 FOX, GOL TREND SURAN 1,6 A 30,40 35,63 5,50
+C473 FOX, GOL TREND SURAN 1,6 E 23,55 28,66 5,50
+C187 422011-7 VOLVO D100A / TD100 A 44,60 54,11 6,80
+C188 422012-5 VOLVO D100A / TD100 E 40,20 51,10 9,55
+C328 VOLVO B7R A 37,50 46,08 8,15
+C329 VOLVO B7R E 32,75 42,07 8,64
+C351A MOTOR D12C 380 - D12C 420 (FH12 - NH12) A 49,00 59,13 6,75
+C352E MOTOR D12C 380 - D12C 420 (FH12 - NH12) E 45,00 56,60 9,50
+`;
+
+/* Parser para el bloque RAW */
+function parseRaw(raw) {
+  const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^"Codigo/i.test(l));
+  const out = [];
+  for (const line of lines) {
+    const tokens = line.split(/\s+/);
+    if (tokens.length < 5) continue;
+
+    const n3 = tokens.slice(-3);
+    const di = toNum(n3[0]);
+    const de = toNum(n3[1]);
+    const alto = toNum(n3[2]);
+    let rest = tokens.slice(0, -3);
+
+    let tipo = "";
+    if (["A","E","AE"].includes(rest[rest.length-1])) {
+      tipo = rest.pop();
+    }
+
+    const codigo = rest.shift();
+    let original = "";
+    if (rest.length && /[0-9]/.test(rest[0])) original = rest.shift();
+    const modelo = rest.join(" ").trim();
+
+    out.push({ codigo, original, modelo, tipo, di, de, alto });
+  }
+  return out;
+}
+
+let data = parseRaw(RAW);
+let filtered = [...data];
+let sortKey = 'codigo', sortDir = 'asc', page = 1, perPage = 50;
+
+/* DOM */
+const el = (id) => document.getElementById(id);
+const q = el('q'), tipo = el('tipo'), modelo = el('modelo');
+const diInput = el('di'), deInput = el('de'), altoInput = el('alto');
+const tol_di = el('tol_di'), tol_de = el('tol_de'), tol_alto = el('tol_alto');
+const tabla = el('tabla').querySelector('tbody');
+const total = el('total'), mostrando = el('mostrando');
+const pageSpan = document.getElementById('page'), pagesSpan = document.getElementById('pages');
+const pp = el('pp'), prevBtn = el('prev'), nextBtn = el('next');
+
+/* Sort por encabezados */
+document.querySelectorAll('th[data-key]').forEach(th => {
+  th.addEventListener('click', () => {
+    const key = th.dataset.key;
+    if (sortKey === key) sortDir = (sortDir === 'asc') ? 'desc' : 'asc';
+    else { sortKey = key; sortDir = 'asc'; }
+    render();
+  });
+});
+
+/* Paginación */
+pp.addEventListener('change', () => { perPage = +pp.value; page = 1; render(); });
+prevBtn.addEventListener('click', () => { if (page > 1) { page--; render(); } });
+nextBtn.addEventListener('click', () => { if (page < Math.ceil(filtered.length / perPage)) { page++; render(); } });
+
+/* Filtros */
+function applyFilters() {
+  const qv = (q.value||'').toLowerCase();
+  const tipoV = (tipo.value||'').toUpperCase();
+  const modeloV = (modelo.value||'').toLowerCase();
+
+  const diV = toNum(diInput.value);
+  const deV = toNum(deInput.value);
+  const altoV = toNum(altoInput.value);
+
+  const tolDi = Number.isNaN(toNum(tol_di.value)) ? 0.5 : toNum(tol_di.value);
+  const tolDe = Number.isNaN(toNum(tol_de.value)) ? 0.5 : toNum(tol_de.value);
+  const tolAlto = Number.isNaN(toNum(tol_alto.value)) ? 1.0 : toNum(tol_alto.value);
+
+  filtered = data.filter(r => {
+    const full = [r.codigo, r.original, r.modelo].join(' ').toLowerCase();
+    if (qv && !full.includes(qv)) return false;
+    if (tipoV && r.tipo.toUpperCase() !== tipoV) return false;
+    if (modeloV && !r.modelo.toLowerCase().includes(modeloV)) return false;
+
+    if (!Number.isNaN(diV))  { if (Number.isNaN(r.di)   || r.di   < diV  - tolDi  || r.di   > diV  + tolDi)  return false; }
+    if (!Number.isNaN(deV))  { if (Number.isNaN(r.de)   || r.de   < deV  - tolDe  || r.de   > deV  + tolDe)  return false; }
+    if (!Number.isNaN(altoV)){ if (Number.isNaN(r.alto) || r.alto < altoV- tolAlto|| r.alto > altoV+ tolAlto) return false; }
+    return true;
+  });
+  page = 1;
+  render();
+}
+
+/* Render tabla */
+function render() {
+  filtered.sort((a,b) => {
+    const va = a[sortKey], vb = b[sortKey];
+    if (typeof va === 'number' && typeof vb === 'number') {
+      return sortDir === 'asc' ? va - vb : vb - va;
+    }
+    return sortDir === 'asc'
+      ? String(va||'').localeCompare(String(vb||''), 'es', {numeric:true})
+      : String(vb||'').localeCompare(String(va||''), 'es', {numeric:true});
+  });
+
+  const pages = Math.max(1, Math.ceil(filtered.length / perPage));
+  page = Math.min(page, pages);
+  const start = (page - 1) * perPage;
+  const rows = filtered.slice(start, start + perPage);
+
+  tabla.innerHTML = rows.map(r => `
+    <tr>
+      <td>${fmt(r.codigo)}</td>
+      <td>${fmt(r.original)}</td>
+      <td>${fmt(r.modelo)}</td>
+      <td>${fmt(r.tipo)}</td>
+      <td>${fmt(r.di)}</td>
+      <td>${fmt(r.de)}</td>
+      <td>${fmt(r.alto)}</td>
+    </tr>
+  `).join('');
+
+  total.textContent = data.length;
+  mostrando.textContent = filtered.length;
+  pageSpan.textContent = page;
+  pagesSpan.textContent = pages;
+}
+
+/* CSV */
+function toCSV(rows) {
+  const headers = ["Código NUBO","Nº Original OEM","Modelo","A/E","Interior (mm)","Exterior (mm)","Alto (mm)"];
+  const esc = (v) => {
+    const s = v===undefined||v===null ? "" : String(v);
+    return /[",\n;]/.test(s) ? `"${s.replace(/"/g,'""')}"` : s;
+  };
+  const lines = [headers.map(esc).join(",")];
+  for (const r of rows) {
+    lines.push([
+      r.codigo, r.original, r.modelo, r.tipo,
+      Number.isNaN(r.di) ? "" : r.di,
+      Number.isNaN(r.de) ? "" : r.de,
+      Number.isNaN(r.alto) ? "" : r.alto
+    ].map(esc).join(","));
+  }
+  return lines.join("\n");
+}
+function downloadCSV() {
+  // exporta TODO lo filtrado y ordenado (no sólo la página visible)
+  const csv = toCSV(filtered.slice().sort((a,b)=>{
+    const va=a[sortKey], vb=b[sortKey];
+    if (typeof va === 'number' && typeof vb === 'number') return sortDir==='asc'?va-vb:vb-va;
+    return sortDir==='asc'
+      ? String(va||'').localeCompare(String(vb||''),'es',{numeric:true})
+      : String(vb||'').localeCompare(String(va||''),'es',{numeric:true});
+  }));
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8"});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = "asientos_valvula_filtrado.csv";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(a.href);
+}
+
+/* Botones */
+document.getElementById('filtrar').addEventListener('click', applyFilters);
+document.getElementById('limpiar').addEventListener('click', () => {
+  [q, tipo, modelo, diInput, deInput, altoInput, tol_di, tol_de, tol_alto].forEach(i => i.value = '');
+  filtered = [...data];
+  page = 1; sortKey = 'codigo'; sortDir = 'asc';
+  render();
+});
+document.getElementById('csv').addEventListener('click', downloadCSV);
+
+/* Init */
+render();
+</script>
+</body>
+</html>
